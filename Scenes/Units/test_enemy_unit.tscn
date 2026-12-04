@@ -1,6 +1,6 @@
-[gd_scene load_steps=9 format=3 uid="uid://cv05isiumhl54"]
+[gd_scene format=3 uid="uid://cv05isiumhl54"]
 
-[ext_resource type="Script" uid="uid://bqn82idnphuqj" path="res://Scripts/Units/test_unit.gd" id="1_gdk40"]
+[ext_resource type="Script" uid="uid://we74whm2g1na" path="res://Scripts/New/unit.gd" id="1_qnvq8"]
 [ext_resource type="Resource" uid="uid://43y0qo15sexj" path="res://Scripts/Unit Resources/hero.tres" id="2_gdk40"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_s6vb6"]
@@ -16,24 +16,24 @@ albedo_color = Color(0.9411765, 0.23137255, 0.20392157, 1)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_ouaua"]
 
-[node name="TestUnit" type="CharacterBody3D" groups=["HostileUnits"]]
+[node name="TestUnit" type="CharacterBody3D" unique_id=553126604 groups=["HostileUnits"]]
 collision_layer = 3
 collision_mask = 2
-script = ExtResource("1_gdk40")
+script = ExtResource("1_qnvq8")
 data = ExtResource("2_gdk40")
 team = "Team2"
 
-[node name="Passives" type="Node3D" parent="."]
+[node name="Passives" type="Node3D" parent="." unique_id=842928840]
 process_mode = 3
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=69508275]
 mesh = SubResource("CapsuleMesh_s6vb6")
 surface_material_override/0 = SubResource("StandardMaterial3D_546vh")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=834016951]
 shape = SubResource("CapsuleShape3D_gdk40")
 
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1414379143]
 path_max_distance = 2.01
 simplify_path = true
 avoidance_enabled = true
@@ -41,30 +41,30 @@ avoidance_layers = 3
 avoidance_mask = 3
 debug_enabled = true
 
-[node name="AttackRange" type="Area3D" parent="."]
+[node name="AttackRange" type="Area3D" parent="." unique_id=1856328849]
 unique_name_in_owner = true
 collision_layer = 16
 collision_mask = 3
 
-[node name="AttackShape" type="CollisionShape3D" parent="AttackRange"]
+[node name="AttackShape" type="CollisionShape3D" parent="AttackRange" unique_id=312746711]
 unique_name_in_owner = true
 shape = SubResource("SphereShape3D_gdk40")
 
-[node name="DefendRange" type="Area3D" parent="."]
+[node name="DefendRange" type="Area3D" parent="." unique_id=900850302]
 unique_name_in_owner = true
 collision_layer = 16
 collision_mask = 3
 
-[node name="DefendShape" type="CollisionShape3D" parent="DefendRange"]
+[node name="DefendShape" type="CollisionShape3D" parent="DefendRange" unique_id=7001042]
 unique_name_in_owner = true
 shape = SubResource("SphereShape3D_bqr0i")
 
-[node name="RangedRange" type="Area3D" parent="."]
+[node name="RangedRange" type="Area3D" parent="." unique_id=1872429146]
 unique_name_in_owner = true
 collision_layer = 16
 collision_mask = 3
 
-[node name="RangedShape" type="CollisionShape3D" parent="RangedRange"]
+[node name="RangedShape" type="CollisionShape3D" parent="RangedRange" unique_id=689573599]
 unique_name_in_owner = true
 shape = SubResource("SphereShape3D_ouaua")
 

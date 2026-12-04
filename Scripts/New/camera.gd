@@ -15,15 +15,24 @@ var stats_panel_node: Node = null
 @export var sprint_multiplier: float = 2.0
 
 # ── Temp test spawning (remove when real spawn system is ready) ────────────────
-# Assign these in the editor: one friendly unit scene, one enemy unit scene
-@export var friendly_unit_scene: PackedScene   # hotkey: 1
-@export var enemy_unit_scene: PackedScene      # hotkey: 2
+@export var friendly_unit_scene: PackedScene   # action: 1
+@export var enemy_unit_scene: PackedScene      # action: 2
 
 var target_zoom: float
 var last_highlighted: Node = null
 var selected_unit_scene: PackedScene = null
 var placement_mode: bool = false
 var selected_unit: Node = null
+
+# ── NEW: manual skill keys. Input Map action -> [skill type, index among that type] ──
+var skill_actions := {
+	"adv_1": [Skill.SkillType.ADVANCED, 0],
+	"adv_2": [Skill.SkillType.ADVANCED, 1],
+	"end_1": [Skill.SkillType.ENDING, 0],
+	"end_2": [Skill.SkillType.ENDING, 1],
+}
+const DIRECTOR_SLOTS := 4          # actions director_1 .. director_4
+var _director: Node = null
 
 func _ready() -> void:
 	target_zoom = 6
@@ -40,11 +49,20 @@ func _on_unit_selected(scene: PackedScene) -> void:
 	selected_unit_scene = scene
 	placement_mode = true
 
+# NEW: the director node may be created after the camera, so look it up lazily.
+func _get_director() -> Node:
+	if _director == null or not is_instance_valid(_director):
+		_director = get_tree().get_first_node_in_group("director")
+	return _director
+
+func _action_pressed(event: InputEvent, action: String) -> bool:
+	return InputMap.has_action(action) and event.is_action_pressed(action, false, true)
+
 # ─────────────────────────────────────────────────────────────────────────────
-#  INPUT  (keyboard handled here; mouse handled in _unhandled_input)
+#  KEYBOARD INPUT
 # ─────────────────────────────────────────────────────────────────────────────
 func _input(event: InputEvent) -> void:
-	# ── Spawn / placement hotkeys ────────────────────────────────────────────
+	# ── Spawn / placement hotkeys (unchanged) ────────────────────────────────
 	if event.is_action_pressed("1"):
 		if friendly_unit_scene:
 			selected_unit_scene = friendly_unit_scene
@@ -55,20 +73,67 @@ func _input(event: InputEvent) -> void:
 			selected_unit_scene = enemy_unit_scene
 			placement_mode = true
 
-	# ── Toggle mode on selected unit ─────────────────────────────────────────
+	# ── Toggle mode on selected unit (unchanged) ─────────────────────────────
 	elif event.is_action_pressed("v"):
 		if selected_unit and selected_unit.team == "Team2":
 			return
 		if selected_unit and selected_unit.has_method("set_mode"):
 			var new_mode = "Defend" if selected_unit.mode == "Attack" else "Attack"
 			selected_unit.set_mode(new_mode)
+			_refresh_hud()
 
-			# Refresh HUD
-			if stats_panel_node and stats_panel_node.has_method("set_unit"):
-				stats_panel_node.set_unit(selected_unit)
+	# ── NEW: manual skills (Adv.Skill-1/2, End.Skill-1/2) ────────────────────
+	for action in skill_actions:
+		if _action_pressed(event, action):
+			_cast_skill_hotkey(skill_actions[action])
+			return
+
+	# ── NEW: director abilities ──────────────────────────────────────────────
+	for i in range(DIRECTOR_SLOTS):
+		if _action_pressed(event, "director_%d" % (i + 1)):
+			var d := _get_director()
+			if d:
+				d.use_slot(i, selected_unit)
+			return
+
+	# ── NEW: auto-battle toggle ──────────────────────────────────────────────
+	if _action_pressed(event, "toggle_auto"):
+		_toggle_auto()
+		return
+
+	# ── NEW: Esc cancels unit placement and zone placement ───────────────────
+	if event.is_action_pressed("ui_cancel"):
+		placement_mode = false
+		selected_unit_scene = null
+		var d2 := _get_director()
+		if d2:
+			d2.cancel_placement()
+
+func _cast_skill_hotkey(entry: Array) -> void:
+	if selected_unit == null or not is_instance_valid(selected_unit):
+		return
+	if selected_unit.team != "Team1":
+		return
+	if selected_unit.has_method("cast_manual_skill"):
+		selected_unit.cast_manual_skill(entry[0], entry[1])
+
+# G: selected unit -> toggle ITS auto-battle. Nothing selected -> toggle the whole squad.
+func _toggle_auto() -> void:
+	if selected_unit and is_instance_valid(selected_unit):
+		if selected_unit.team == "Team1" and selected_unit.has_method("set_auto"):
+			selected_unit.set_auto(not selected_unit.auto_enabled)
+			_refresh_hud()
+	else:
+		var dm = get_tree().get_first_node_in_group("dungeon_manager")
+		if dm:
+			dm.auto_battle = not dm.auto_battle
+
+func _refresh_hud() -> void:
+	if stats_panel_node and stats_panel_node.has_method("set_unit"):
+		stats_panel_node.set_unit(selected_unit)
 
 # ─────────────────────────────────────────────────────────────────────────────
-#  PHYSICS / CAMERA MOVEMENT
+#  PHYSICS / CAMERA MOVEMENT (unchanged)
 # ─────────────────────────────────────────────────────────────────────────────
 func _physics_process(delta: float) -> void:
 	spring_arm_3d.spring_length = lerp(spring_arm_3d.spring_length, target_zoom, delta * zoom_smoothness)
@@ -94,6 +159,16 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed):
 		return
+
+	# NEW: while a director zone is being placed, left = place, right = cancel
+	var director := _get_director()
+	if director and director.is_placing():
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			director.confirm_placement()
+			return
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			director.cancel_placement()
+			return
 
 	var mouse_pos  = get_viewport().get_mouse_position()
 	var from       = main_camera.project_ray_origin(mouse_pos)
@@ -143,19 +218,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		var collider    = result["collider"] if result else null
 		var target_unit = _get_unit_from_collider(collider)
 
-		# Clicked an enemy unit → force attack on that target
+		# Clicked an enemy unit -> force attack on that target
 		if target_unit and target_unit.team != selected_unit.team:
 			if selected_unit.has_method("set_attack_target"):
 				selected_unit.set_attack_target(target_unit)
 			return
 
-		# Clicked ground → move
+		# Clicked ground -> move
 		if result:
 			if selected_unit.has_method("move_to"):
 				selected_unit.move_to(result["position"])
 
 # ─────────────────────────────────────────────────────────────────────────────
-#  SELECTION HELPERS
+#  SELECTION HELPERS (unchanged)
 # ─────────────────────────────────────────────────────────────────────────────
 func _select_unit(unit: Node) -> void:
 	if last_highlighted and last_highlighted.has_method("highlight"):

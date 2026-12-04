@@ -1,8 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://8vb60fkcrrqc"]
+[gd_scene format=3 uid="uid://8vb60fkcrrqc"]
 
-[ext_resource type="Script" uid="uid://dfp8bk4clccg0" path="res://Scripts/System/camera.gd" id="1_375tr"]
-[ext_resource type="PackedScene" uid="uid://be2nna8waa72" path="res://Scenes/Units/test_unit.tscn" id="2_mhsga"]
-[ext_resource type="PackedScene" uid="uid://cv05isiumhl54" path="res://Scenes/Units/test_enemy_unit.tscn" id="3_xfji6"]
+[ext_resource type="Script" uid="uid://c8kxfh4dhrg3i" path="res://Scripts/New/camera.gd" id="1_375tr"]
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_7pnm2"]
 dof_blur_far_enabled = true
@@ -12,28 +10,26 @@ dof_blur_near_enabled = true
 dof_blur_near_distance = 6.2
 dof_blur_amount = 0.01
 
-[node name="Camera" type="Node3D"]
+[node name="Camera" type="Node3D" unique_id=139176915]
 transform = Transform3D(1, 0, 0, 0, 0.9916914, 0.12863982, 0, -0.12863982, 0.9916914, 0, 0, 0)
 script = ExtResource("1_375tr")
-friendly_unit_scene = ExtResource("2_mhsga")
-enemy_unit_scene = ExtResource("3_xfji6")
 
-[node name="SpringArm3D" type="SpringArm3D" parent="."]
+[node name="SpringArm3D" type="SpringArm3D" parent="." unique_id=1454467406]
 transform = Transform3D(1, 0, 0, 0, 0.66913056, 0.74314487, 0, -0.74314487, 0.66913056, 0, 0, 0)
 collision_mask = 0
 margin = 0.0
 
-[node name="Main Camera" type="Camera3D" parent="SpringArm3D"]
+[node name="Main Camera" type="Camera3D" parent="SpringArm3D" unique_id=2040658599]
 attributes = SubResource("CameraAttributesPractical_7pnm2")
 fov = 70.0
 far = 1000.0
 
-[node name="RayCast3D" type="RayCast3D" parent="SpringArm3D/Main Camera"]
+[node name="RayCast3D" type="RayCast3D" parent="SpringArm3D/Main Camera" unique_id=176193548]
 target_position = Vector3(0, 0, -1000)
 collision_mask = 7
 debug_shape_thickness = 1
 
-[node name="Camera light" type="OmniLight3D" parent="SpringArm3D"]
+[node name="Camera light" type="OmniLight3D" parent="SpringArm3D" unique_id=1183599650]
 transform = Transform3D(1, 0, 0, 0, 0.9999999, 0, 0, 0, 0.9999999, 0, 0, 0)
 visible = false
 light_color = Color(0.93333334, 0.5647059, 0.21568628, 1)
@@ -44,7 +40,7 @@ light_size = 1.0
 light_specular = 1.2
 omni_range = 15.0
 
-[node name="Camera light2" type="SpotLight3D" parent="SpringArm3D"]
+[node name="Camera light2" type="SpotLight3D" parent="SpringArm3D" unique_id=440206820]
 transform = Transform3D(1, 0, 0, 0, 0.99999404, 0.0034731328, 0, -0.0034731328, 0.99999404, 0, 0, 0)
 visible = false
 light_color = Color(0.2679124, 0.41426688, 0.7390448, 1)

@@ -27,3 +27,10 @@ enum DamageType { PHYSICAL, MAGICAL, TRUE }
 
 #Passives
 @export var passives: Array[PackedScene]
+
+#Skills (drop .gd skill scripts or skill .tscn scenes here, order matters for Adv/End key slots)
+@export var skills: Array[Resource] = []
+
+#Shield regen (optional, 0 = no regen)
+@export var shield_regen_per_sec: float = 0.0
+@export var shield_regen_delay: float = 3.0
