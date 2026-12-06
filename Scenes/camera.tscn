@@ -13,6 +13,7 @@ dof_blur_amount = 0.01
 [node name="Camera" type="Node3D" unique_id=139176915]
 transform = Transform3D(1, 0, 0, 0, 0.9916914, 0.12863982, 0, -0.12863982, 0.9916914, 0, 0, 0)
 script = ExtResource("1_375tr")
+move_speed = 8.0
 
 [node name="SpringArm3D" type="SpringArm3D" parent="." unique_id=1454467406]
 transform = Transform3D(1, 0, 0, 0, 0.66913056, 0.74314487, 0, -0.74314487, 0.66913056, 0, 0, 0)

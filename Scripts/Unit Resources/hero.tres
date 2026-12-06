@@ -2,14 +2,19 @@
 
 [ext_resource type="Script" uid="uid://b4mxac3ln3hdi" path="res://Scripts/System/UnitData.gd" id="1_8p3di"]
 [ext_resource type="PackedScene" uid="uid://ckeps5c7i7qdm" path="res://Scenes/Passives/RagePassive.tscn" id="1_xb5gd"]
+[ext_resource type="Script" uid="uid://ciatlmqfr0xog" path="res://Scenes/Skills/skill_whirlwind.gd" id="5_8q0vj"]
+[ext_resource type="Script" uid="uid://54koofedupmj" path="res://Scenes/Skills/skill_basic_attack.gd" id="5_mb11c"]
+[ext_resource type="Script" uid="uid://c42mp5nxy6x6l" path="res://Scripts/Skills/skill_elemental_choice.gd" id="6_mb11c"]
+[ext_resource type="Script" uid="uid://dewpy8ns17dmv" path="res://Scenes/Skills/skill_final_stand.gd" id="7_70p6m"]
 
 [resource]
 script = ExtResource("1_8p3di")
 max_health = 400
-move_speed = 3.5
+move_speed = 7.5
+damage = 55
 attack_range = 2.0
 defend_range = 15.0
 damage_type = 1
-default_mode = "Defend"
 passives = Array[PackedScene]([ExtResource("1_xb5gd")])
+skills = Array[Resource]([ExtResource("5_mb11c"), ExtResource("5_8q0vj"), ExtResource("7_70p6m"), ExtResource("6_mb11c")])
 metadata/_custom_type_script = "uid://b4mxac3ln3hdi"

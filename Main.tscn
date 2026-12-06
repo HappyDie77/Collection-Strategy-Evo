@@ -1,10 +1,14 @@
 [gd_scene format=3 uid="uid://byt88txdkcalt"]
 
+[ext_resource type="Script" uid="uid://gtvefq6bg2hf" path="res://Scripts/New/dungeon_manager.gd" id="2_3dxm6"]
 [ext_resource type="PackedScene" uid="uid://8vb60fkcrrqc" path="res://Scenes/camera.tscn" id="2_r0du0"]
 [ext_resource type="PackedScene" uid="uid://bqsoinx080n0v" path="res://Assets/Other/Environment 1.tscn" id="3_r0du0"]
+[ext_resource type="Script" uid="uid://dv8s0fir2lff2" path="res://Scripts/New/dungeon_room.gd" id="3_trn2v"]
+[ext_resource type="PackedScene" uid="uid://cv05isiumhl54" path="res://Scenes/Units/test_enemy_unit.tscn" id="4_03owx"]
 [ext_resource type="PackedScene" uid="uid://uujvywsur5qe" path="res://Scenes/UI/hud.tscn" id="4_cm0pq"]
 [ext_resource type="ArrayMesh" uid="uid://bhj12r2pmb72x" path="res://Assets/3D/RTS_Dung_MAP_1_Layer.obj" id="4_fos0i"]
 [ext_resource type="Texture2D" uid="uid://d0sakod67v5u1" path="res://Assets/2D/89e8471b3f46a5a31f04381e93de727d.jpg" id="5_fos0i"]
+[ext_resource type="PackedScene" uid="uid://be2nna8waa72" path="res://Scenes/Units/test_unit.tscn" id="9_03owx"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_fos0i"]
 vertices = PackedVector3Array(19.100582, 5.1615067, -45.369297, 19.600582, 5.1615067, -41.369297, 21.100582, 5.1615067, -41.369297, 37.100582, 5.1615067, -17.869297, 40.600582, 5.1615067, -18.119297, 41.350582, 5.1615067, -20.869297, 49.100582, 5.1615067, -37.869297, 41.600582, 5.1615067, -54.119297, 18.350582, 5.1615067, -35.619297, 18.350582, 5.1615067, -37.869297, 17.350582, 5.1615067, -40.369297, 11.600582, 5.1615067, -42.869297, 7.850582, 5.1615067, -39.869297, 5.600582, 5.1615067, -19.869297, 13.350582, 5.1615067, -16.619297, 16.350582, 5.1615067, -22.619297, 7.100582, 5.1615067, -18.619297, 8.350582, 5.1615067, -16.619297, 31.600582, 5.1615067, -14.119297, 30.350582, 5.1615067, -14.119297, 30.350582, 5.1615067, -10.369297, 41.350582, 5.1615067, -17.119297, 36.600582, 5.1615067, -16.369297, 31.100582, 5.1615067, -9.619297, 38.600582, 5.1615067, 11.880703, 46.100582, 5.1615067, 11.630703, 51.100582, 5.1615067, -11.119297, 39.350582, 5.1615067, 15.880703, 45.600582, 5.1615067, 15.880703, 7.350582, 5.1615067, -16.119297, 6.850582, 5.1615067, -16.869297, 6.100582, 5.1615067, -16.869297, 2.6005821, 5.1615067, -15.369297, 2.1005821, 5.1615067, -14.619297, 2.3505821, 5.1615067, -13.119297, 3.8505821, 5.1615067, -13.119297, 8.100582, 5.1615067, -16.119297, 7.350582, 5.1615067, -13.119297, 4.600582, 5.1615067, -12.619297, 29.600582, 5.1615067, -10.119297, 7.600582, 5.1615067, -12.369297, 15.100582, 5.1615067, -15.869297, 13.600582, 5.1615067, -16.119297, 11.100582, 5.1615067, 8.630703, 25.850582, 5.1615067, 2.630703, -6.649418, 5.1615067, -3.119297, -9.899418, 5.1615067, 2.880703, -9.899418, 5.1615067, 3.880703, -4.399418, 5.1615067, 10.880703, 6.350582, 5.1615067, -11.119297, 39.350582, 5.1615067, 21.130703, 45.600582, 5.1615067, 21.130703)
@@ -12,6 +16,7 @@ polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(5, 4, 3), PackedInt32Arr
 agent_max_slope = 10.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_fos0i"]
+size = Vector3(1.5847168, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3dxm6"]
 albedo_texture = ExtResource("5_fos0i")
@@ -44,7 +49,7 @@ navigation_mesh = SubResource("NavigationMesh_fos0i")
 navigation_layers = 3
 
 [node name="RoomBlock" type="MeshInstance3D" parent="NavigationRegion3D2" unique_id=2103674404]
-transform = Transform3D(1.8836875, 0, 0, 0, 9.001656, 0, 0, 0, 17.187162, 30.2672, 4.7036715, -14.428411)
+transform = Transform3D(1.8836875, 0, 1.1368684e-13, 0, 9.001656, 0, -1.4210855e-14, 0, 17.187162, 30.267199, 7.7327614, -11.301868)
 mesh = SubResource("BoxMesh_fos0i")
 
 [node name="Cube_039" type="MeshInstance3D" parent="NavigationRegion3D2" unique_id=248703107]
@@ -60,45 +65,74 @@ collision_mask = 3
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D2/Cube_039/StaticBody3D2" unique_id=1563885075]
 shape = SubResource("ConcavePolygonShape3D_cm0pq")
 
-[node name="Spawnpoints" type="Node" parent="NavigationRegion3D2" unique_id=1960539097]
-
-[node name="Spawn001" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=1886452531]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.3109, 0.9266856, -37.68112)
-
-[node name="Spawn002" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=1355026608]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.55166, 0.9266856, -38.84909)
-
-[node name="Spawn003" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=1737443397]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.486305, 0.9266856, -11.187054)
-
-[node name="Spawn004" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=541264486]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.33758, 0.9266856, -10.978567)
-
-[node name="Spawn005" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=96859173]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.33758, 0.9266856, -8.49123)
-
-[node name="Spawn006" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=871557304]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 79.44049, 0.9266856, -23.026796)
-
-[node name="Spawn007" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=1621043988]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.93043, 0.9266856, -21.897354)
-
-[node name="Spawn008" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=80788378]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.52407, 0.9266856, 14.50729)
-
-[node name="Spawn009" type="Node3D" parent="NavigationRegion3D2/Spawnpoints" unique_id=1108501507]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.15906, 0.9266856, 17.841145)
-
 [node name="Doors" type="Node" parent="NavigationRegion3D2" unique_id=1166180779]
-
-[node name="Block001" type="MeshInstance3D" parent="NavigationRegion3D2/Doors" unique_id=1303951951]
-transform = Transform3D(-8.2338595e-08, 0, 17.187162, 0, 9.001656, 0, -1.8836875, 0, -7.5127474e-07, 73.42885, 3.3397036, -17.52238)
-mesh = SubResource("BoxMesh_fos0i")
 
 [node name="Block002" type="MeshInstance3D" parent="NavigationRegion3D2/Doors" unique_id=1613818397]
 transform = Transform3D(1.8836875, 0, 0, 0, 9.001656, 0, 0, 0, 17.187162, 7.331258, 3.337895, -38.972824)
 mesh = SubResource("BoxMesh_fos0i")
 
-[node name="Block003" type="MeshInstance3D" parent="NavigationRegion3D2/Doors" unique_id=1994593970]
-transform = Transform3D(1.8836875, 0, 0, 0, 9.001656, 0, 0, 0, 17.187162, 10.469049, 3.3397036, 30.425426)
+[node name="DungeonManager" type="Node" parent="." unique_id=1997223688]
+script = ExtResource("2_3dxm6")
+
+[node name="Room1" type="Node3D" parent="DungeonManager" unique_id=572929852 node_paths=PackedStringArray("entry_point", "center_point", "exit_doors")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.46443, 0, 36.44242)
+script = ExtResource("3_trn2v")
+entry_point = NodePath("EntryDoor")
+center_point = NodePath("CenterPoint")
+exit_doors = [NodePath("Door")]
+
+[node name="TestUnit" parent="DungeonManager/Room1" unique_id=553126604 instance=ExtResource("4_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.867592, 0.66754633, -14.984547)
+
+[node name="TestUnit2" parent="DungeonManager/Room1" unique_id=2045464663 instance=ExtResource("4_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.218647, 0.6675492, 10.473217)
+
+[node name="TestUnit3" parent="DungeonManager/Room1" unique_id=1031035644 instance=ExtResource("4_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.524473, 0.66755205, -12.073729)
+
+[node name="TestUnit4" parent="DungeonManager/Room1" unique_id=1457229168 instance=ExtResource("4_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.436163, 0.66754633, -6.4382668)
+
+[node name="EntryDoor" type="Marker3D" parent="DungeonManager/Room1" unique_id=1956586338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.927155, 0, 3.5238686)
+
+[node name="CenterPoint" type="Marker3D" parent="DungeonManager/Room1" unique_id=159158419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.666088, 0, -2.3133926)
+
+[node name="Door" type="MeshInstance3D" parent="DungeonManager/Room1" unique_id=1994593970]
+transform = Transform3D(1.8836875, 0, 0, 0, 9.001656, 0, 0, 0, 17.187162, 33.89196, 1.3706522, -6.0169945)
 mesh = SubResource("BoxMesh_fos0i")
+skeleton = NodePath("../../../NavigationRegion3D2/Doors")
+
+[node name="Room2" type="Node3D" parent="DungeonManager" unique_id=1054712136 node_paths=PackedStringArray("entry_point", "center_point", "exit_doors")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.666336, 0, 27.710686)
+script = ExtResource("3_trn2v")
+entry_point = NodePath("EntryDoor")
+center_point = NodePath("CenterPoint")
+exit_doors = [NodePath("Door")]
+
+[node name="TestUnit" parent="DungeonManager/Room2" unique_id=1511543676 instance=ExtResource("4_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.867592, 0.66754633, -28.801813)
+
+[node name="TestUnit2" parent="DungeonManager/Room2" unique_id=1007100621 instance=ExtResource("4_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.969467, 0.6675492, 7.0252495)
+
+[node name="TestUnit3" parent="DungeonManager/Room2" unique_id=282346001 instance=ExtResource("4_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.665825, 0.66755205, -7.6199627)
+
+[node name="TestUnit4" parent="DungeonManager/Room2" unique_id=780135855 instance=ExtResource("4_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.960133, 0.66754633, -0.7080574)
+
+[node name="EntryDoor" type="Marker3D" parent="DungeonManager/Room2" unique_id=213384706]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.950512, 0, 3.5238686)
+
+[node name="CenterPoint" type="Marker3D" parent="DungeonManager/Room2" unique_id=1349283097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6401596, 0, -3.0198212)
+
+[node name="Door" type="MeshInstance3D" parent="DungeonManager/Room2" unique_id=1303951951]
+transform = Transform3D(-8.2338595e-08, 0, 17.187162, 0, 9.001656, 0, -1.8836875, 0, -7.5127474e-07, 15.762512, 3.3397036, -45.233067)
+mesh = SubResource("BoxMesh_fos0i")
+skeleton = NodePath("../../../NavigationRegion3D2/Doors")
+
+[node name="TestUnit" parent="DungeonManager" unique_id=197275918 instance=ExtResource("9_03owx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81.7454, 0.84448767, 38.421978)

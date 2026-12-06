@@ -1,0 +1,16 @@
+[remap]
+
+importer="bitmap"
+type="BitMap"
+uid="uid://deh6g6mpqk5kw"
+path="res://.godot/imported/hex_bit_2.png-11639c9f01670946917899dc99c55207.res"
+
+[deps]
+
+source_file="res://Assets/2D/hex_bit_2.png"
+dest_files=["res://.godot/imported/hex_bit_2.png-11639c9f01670946917899dc99c55207.res"]
+
+[params]
+
+create_from=0
+threshold=0.5

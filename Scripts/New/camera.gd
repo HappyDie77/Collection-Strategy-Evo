@@ -15,8 +15,8 @@ var stats_panel_node: Node = null
 @export var sprint_multiplier: float = 2.0
 
 # ── Temp test spawning (remove when real spawn system is ready) ────────────────
-@export var friendly_unit_scene: PackedScene   # action: 1
-@export var enemy_unit_scene: PackedScene      # action: 2
+@export var friendly_unit_scene: PackedScene   # action: spawn_friendly
+@export var enemy_unit_scene: PackedScene      # action: spawn_enemy
 
 var target_zoom: float
 var last_highlighted: Node = null
@@ -24,12 +24,16 @@ var selected_unit_scene: PackedScene = null
 var placement_mode: bool = false
 var selected_unit: Node = null
 
-# ── NEW: manual skill keys. Input Map action -> [skill type, index among that type] ──
+# ── Skill keys. Input Map action -> [skill type, index among skills of that type] ──
+#   adv_1..adv_4  = keys 1-4  (Advanced skills)       end_1..end_3 = Q, E, R (End skills)
 var skill_actions := {
-	"adv_1": [Skill.SkillType.ADVANCED, 0],
-	"adv_2": [Skill.SkillType.ADVANCED, 1],
-	"end_1": [Skill.SkillType.ENDING, 0],
-	"end_2": [Skill.SkillType.ENDING, 1],
+	"1": [Skill.SkillType.ADVANCED, 0],
+	"2": [Skill.SkillType.ADVANCED, 1],
+	"3": [Skill.SkillType.ADVANCED, 2],
+	"4": [Skill.SkillType.ADVANCED, 3],
+	"q": [Skill.SkillType.ENDING, 0],
+	"e": [Skill.SkillType.ENDING, 1],
+	"r": [Skill.SkillType.ENDING, 2],
 }
 const DIRECTOR_SLOTS := 4          # actions director_1 .. director_4
 var _director: Node = null
@@ -49,7 +53,6 @@ func _on_unit_selected(scene: PackedScene) -> void:
 	selected_unit_scene = scene
 	placement_mode = true
 
-# NEW: the director node may be created after the camera, so look it up lazily.
 func _get_director() -> Node:
 	if _director == null or not is_instance_valid(_director):
 		_director = get_tree().get_first_node_in_group("director")
@@ -62,33 +65,33 @@ func _action_pressed(event: InputEvent, action: String) -> bool:
 #  KEYBOARD INPUT
 # ─────────────────────────────────────────────────────────────────────────────
 func _input(event: InputEvent) -> void:
-	# ── Spawn / placement hotkeys (unchanged) ────────────────────────────────
-	if event.is_action_pressed("1"):
+	# ── Temp spawn hotkeys (renamed from "1"/"2" - those keys are Adv. skills now) ──
+	if _action_pressed(event, "spawn_friendly"):
 		if friendly_unit_scene:
 			selected_unit_scene = friendly_unit_scene
 			placement_mode = true
-
-	elif event.is_action_pressed("2"):
+		return
+	if _action_pressed(event, "spawn_enemy"):
 		if enemy_unit_scene:
 			selected_unit_scene = enemy_unit_scene
 			placement_mode = true
+		return
 
-	# ── Toggle mode on selected unit (unchanged) ─────────────────────────────
-	elif event.is_action_pressed("v"):
-		if selected_unit and selected_unit.team == "Team2":
-			return
-		if selected_unit and selected_unit.has_method("set_mode"):
+	# ── Toggle Attack / Defend on the selected unit (action "toggle_mode", key F) ──
+	if _action_pressed(event, "toggle_mode"):
+		if selected_unit and selected_unit.team == "Team1" and selected_unit.has_method("set_mode"):
 			var new_mode = "Defend" if selected_unit.mode == "Attack" else "Attack"
 			selected_unit.set_mode(new_mode)
 			_refresh_hud()
+		return
 
-	# ── NEW: manual skills (Adv.Skill-1/2, End.Skill-1/2) ────────────────────
+	# ── Manual skills. While a choice menu is open, 1-4 pick an option, End keys cancel ──
 	for action in skill_actions:
 		if _action_pressed(event, action):
-			_cast_skill_hotkey(skill_actions[action])
+			_skill_hotkey(skill_actions[action])
 			return
 
-	# ── NEW: director abilities ──────────────────────────────────────────────
+	# ── Director abilities ───────────────────────────────────────────────────
 	for i in range(DIRECTOR_SLOTS):
 		if _action_pressed(event, "director_%d" % (i + 1)):
 			var d := _get_director()
@@ -96,28 +99,39 @@ func _input(event: InputEvent) -> void:
 				d.use_slot(i, selected_unit)
 			return
 
-	# ── NEW: auto-battle toggle ──────────────────────────────────────────────
+	# ── G: auto-battle (walking the route) on/off. Selected unit, or whole squad if none ──
 	if _action_pressed(event, "toggle_auto"):
 		_toggle_auto()
 		return
 
-	# ── NEW: Esc cancels unit placement and zone placement ───────────────────
+	# ── T: auto-cast of Advanced/End skills on/off for ALL friendly units ────────────────
+	if _action_pressed(event, "toggle_auto_skills"):
+		Unit.auto_cast_all_manual = not Unit.auto_cast_all_manual
+		_refresh_hud()
+		return
+
+	# ── Esc: cancel unit placement, zone placement and an open choice menu ───────────────
 	if event.is_action_pressed("ui_cancel"):
 		placement_mode = false
 		selected_unit_scene = null
 		var d2 := _get_director()
 		if d2:
 			d2.cancel_placement()
+		if selected_unit and selected_unit.has_method("cancel_choice"):
+			selected_unit.cancel_choice()
 
-func _cast_skill_hotkey(entry: Array) -> void:
-	if selected_unit == null or not is_instance_valid(selected_unit):
+func _skill_hotkey(entry: Array) -> void:
+	var u = selected_unit
+	if u == null or not is_instance_valid(u) or u.team != "Team1":
 		return
-	if selected_unit.team != "Team1":
+	if u.open_choice != null:
+		if entry[0] == Skill.SkillType.ADVANCED:
+			u.choose_option(entry[1])      # 1-4 = option 1-4
+		else:
+			u.cancel_choice()              # Q/E/R closes the menu
 		return
-	if selected_unit.has_method("cast_manual_skill"):
-		selected_unit.cast_manual_skill(entry[0], entry[1])
+	u.cast_manual_skill(entry[0], entry[1])
 
-# G: selected unit -> toggle ITS auto-battle. Nothing selected -> toggle the whole squad.
 func _toggle_auto() -> void:
 	if selected_unit and is_instance_valid(selected_unit):
 		if selected_unit.team == "Team1" and selected_unit.has_method("set_auto"):
@@ -160,7 +174,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed):
 		return
 
-	# NEW: while a director zone is being placed, left = place, right = cancel
+	# While a director zone is being placed: left = place, right = cancel
 	var director := _get_director()
 	if director and director.is_placing():
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -169,6 +183,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			director.cancel_placement()
 			return
+
+	# Right click while a choice menu is open just closes the menu
+	if event.button_index == MOUSE_BUTTON_RIGHT and selected_unit and is_instance_valid(selected_unit) \
+			and selected_unit.has_method("cancel_choice") and selected_unit.open_choice != null:
+		selected_unit.cancel_choice()
+		return
 
 	var mouse_pos  = get_viewport().get_mouse_position()
 	var from       = main_camera.project_ray_origin(mouse_pos)
@@ -230,9 +250,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				selected_unit.move_to(result["position"])
 
 # ─────────────────────────────────────────────────────────────────────────────
-#  SELECTION HELPERS (unchanged)
+#  SELECTION HELPERS
 # ─────────────────────────────────────────────────────────────────────────────
 func _select_unit(unit: Node) -> void:
+	# close a choice menu left open on the previously selected unit
+	if selected_unit and selected_unit != unit and is_instance_valid(selected_unit) and selected_unit.has_method("cancel_choice"):
+		selected_unit.cancel_choice()
+
 	if last_highlighted and last_highlighted.has_method("highlight"):
 		last_highlighted.highlight(false)
 
@@ -246,8 +270,11 @@ func _select_unit(unit: Node) -> void:
 		stats_panel_node.set_unit(unit)
 
 func _deselect_unit() -> void:
-	if selected_unit and selected_unit.has_method("highlight"):
-		selected_unit.highlight(false)
+	if selected_unit and is_instance_valid(selected_unit):
+		if selected_unit.has_method("cancel_choice"):
+			selected_unit.cancel_choice()
+		if selected_unit.has_method("highlight"):
+			selected_unit.highlight(false)
 
 	selected_unit    = null
 	last_highlighted = null

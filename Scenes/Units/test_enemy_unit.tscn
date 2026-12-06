@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cv05isiumhl54"]
 
 [ext_resource type="Script" uid="uid://we74whm2g1na" path="res://Scripts/New/unit.gd" id="1_qnvq8"]
-[ext_resource type="Resource" uid="uid://43y0qo15sexj" path="res://Scripts/Unit Resources/hero.tres" id="2_gdk40"]
+[ext_resource type="Resource" uid="uid://b1kq7wjh5p5qo" path="res://Scripts/Unit Resources/test_res.tres" id="2_gdk40"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_s6vb6"]
 

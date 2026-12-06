@@ -24,6 +24,7 @@ enum TargetMode {
 }
 
 @export var skill_name: String = "Skill"
+@export var icon: Texture2D = null
 @export_multiline var description: String = ""
 @export var type: SkillType = SkillType.AUTO
 
@@ -37,6 +38,12 @@ enum TargetMode {
 ## Casting this skill delays the next basic attack by (lockout_basic x attack cooldown).
 ## 1.0 = "this cast replaces one basic attack". Ignored for the basic attack itself.
 @export var lockout_basic: float = 0.0
+
+@export_group("Auto cast")
+## Player units only: may this MANUAL (Adv./End.) skill be cast by the AI when auto-skills are on (key T)?
+@export var allow_auto_cast: bool = true
+## true = the AI only casts it while the unit is fighting (chasing/attacking). Good for buffs and ults.
+@export var auto_requires_combat: bool = false
 
 @export_group("Targeting")
 @export var target_mode: TargetMode = TargetMode.ENEMIES_IN_ATTACK_RANGE
@@ -88,7 +95,13 @@ func can_cast() -> bool:
 
 ## Should the AI cast this on its own right now? (Only asked when is_ready()).
 func should_auto_cast() -> bool:
+	if auto_requires_combat and not unit.is_in_combat():
+		return false
 	return not _get_targets().is_empty()
+
+## How the AI casts it. Same as try_cast() for normal skills; ChoiceSkill picks an option by itself.
+func try_auto_cast() -> bool:
+	return try_cast()
 
 ## Try to cast. forced_targets lets code/UI supply targets instead of _get_targets().
 func try_cast(forced_targets: Array = []) -> bool:
@@ -97,13 +110,16 @@ func try_cast(forced_targets: Array = []) -> bool:
 	var targets: Array = forced_targets if not forced_targets.is_empty() else _get_targets()
 	if needs_target and targets.is_empty():
 		return false
+	_finish_cast(targets)
+	return true
 
+## Starts the cooldown, runs the effect, fires the signals. Everything after "yes, cast it".
+func _finish_cast(targets: Array) -> void:
 	cooldown_left = get_cooldown()
 	_apply_basic_lockout()
 	_execute(targets)
 	casted.emit(self, targets)
 	unit._on_skill_cast(self, targets)
-	return true
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  HELPERS for subclasses

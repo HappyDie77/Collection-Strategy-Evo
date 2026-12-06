@@ -9,6 +9,7 @@ func _init() -> void:
 	cooldown_seconds = 20.0
 	start_ready = true
 	target_mode = TargetMode.ALLIES_IN_RADIUS
+	auto_requires_combat = true   # when auto-skills are on, only cast while fighting
 	radius = 6.0
 
 func _execute(targets: Array) -> void:

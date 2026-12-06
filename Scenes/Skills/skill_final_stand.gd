@@ -6,9 +6,10 @@ func _init() -> void:
 	skill_name = "Final Stand"
 	description = "Below 50% HP: take 50% less damage and deal +40% damage for 10s, plus a 30% max HP shield."
 	type = SkillType.ENDING
-	cooldown_seconds = 60.0
+	cooldown_seconds = 30.0
 	start_ready = false
 	target_mode = TargetMode.SELF
+	auto_requires_combat = true   # when auto-skills are on, only cast while fighting
 	needs_target = false
 
 func _can_cast() -> bool:

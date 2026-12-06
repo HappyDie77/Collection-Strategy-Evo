@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bg02f8k3l5wr2"]
+
+[ext_resource type="Script" uid="uid://cjqrdu3ftl03u" path="res://Scripts/System/combat_text_popup.gd" id="1_6ush2"]
+
+[node name="CombatTextPopup" type="Node3D" unique_id=1860760827]
+script = ExtResource("1_6ush2")
+
+[node name="combat_text" type="Label3D" parent="." unique_id=103620105]

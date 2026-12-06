@@ -27,6 +27,8 @@ class_name Unit
 const GRAVITY := 9.8
 const MAX_BUFF_DURATION := 30.0    # no buff/stack can be kept alive forever
 const MAX_STACK_DURATION := 30.0
+const MAX_ADV_SKILLS := 4          # keys 1-4
+const MAX_END_SKILLS := 3          # keys Q, E, R
 
 # ─── State Machine ────────────────────────────────────────────────────────────
 # IDLE      : nothing to do, evaluates every frame
@@ -103,6 +105,11 @@ var manual_hold_timer: float = 0.0  # > 0 = player recently gave an order, auto 
 
 # ─── Skills / Buffs / Stacks ──────────────────────────────────────────────────
 var skills: Array = []              # every Skill node on this unit
+# Auto-cast for MANUAL (Advanced / End) skills of PLAYER units.
+#   Unit.auto_cast_all_manual = global switch (key T)      auto_cast_manual = this unit only
+static var auto_cast_all_manual: bool = false
+var auto_cast_manual: bool = false
+var open_choice: ChoiceSkill = null # the ChoiceSkill menu currently open on this unit (or null)
 var skill_container: Node = null
 var _buffs: Dictionary = {}         # id -> {"mods": Dictionary, "left": float, "source": Node}
 var _stacks: Dictionary = {}        # id -> {"count": int, "max": int, "left": float}
@@ -136,6 +143,8 @@ signal damage_taken(amount: int, attacker: Node)
 signal enemy_killed(victim: Node)
 signal stacks_changed(id: StringName, count: int)
 signal died(unit: Unit)
+signal choice_opened(skill: ChoiceSkill, options: Array)   # HUD: show the option buttons
+signal choice_closed(skill: ChoiceSkill)                   # HUD: hide them
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  READY
@@ -609,15 +618,27 @@ func deal_damage(target: Node, amount: int, dmg_type: int = -1, source: Skill = 
 	hit_dealt.emit(target, dealt, source)
 	return dealt
 
-func heal(amount: int):
-	if health <= 0:
-		return
+func heal(amount: int) -> int:
+	if health <= 0 or amount <= 0:
+		return 0
+	var old_health := health
 	health = mini(health + amount, max_health)
+	var actual_heal := maxi(health - old_health, 0)
+	if actual_heal > 0:
+		CombatText.show_heal(self, float(actual_heal))
+	return actual_heal
 
-func add_shield(amount: int):
+func add_shield(amount: int, show_popup: bool = true) -> int:
+	if amount <= 0:
+		return 0
 	if max_shield <= 0:
-		max_shield = max_health * 2  # safety fallback
+		max_shield = max_health * 2
+	var old_shield := shield
 	shield = clampi(shield + amount, 0, max_shield)
+	var actual_gain := maxi(shield - old_shield, 0)
+	if show_popup and actual_gain > 0:
+		CombatText.show_shield(self, float(actual_gain))
+	return actual_gain
 
 func get_enemies_in_radius(center: Vector3, radius: float) -> Array:
 	return _units_in_radius(enemy_team, center, radius)
@@ -662,6 +683,14 @@ func _load_skills():
 				if s is Node:
 					s.queue_free()
 				continue
+			if s.type == Skill.SkillType.ADVANCED and get_skills(Skill.SkillType.ADVANCED).size() >= MAX_ADV_SKILLS:
+				push_warning("%s: max %d Advanced skills (keys 1-4) - '%s' ignored" % [name, MAX_ADV_SKILLS, s.skill_name])
+				s.queue_free()
+				continue
+			if s.type == Skill.SkillType.ENDING and get_skills(Skill.SkillType.ENDING).size() >= MAX_END_SKILLS:
+				push_warning("%s: max %d End skills (keys Q/E/R) - '%s' ignored" % [name, MAX_END_SKILLS, s.skill_name])
+				s.queue_free()
+				continue
 			s.unit = self
 			skill_container.add_child(s)
 			skills.append(s)
@@ -698,6 +727,27 @@ func cast_manual_skill(type: int, index: int = 0) -> bool:
 		return false
 	return list[index].try_cast()
 
+## Pick option `index` (0-based) of the open ChoiceSkill menu. Keys 1-4 and the HUD buttons call this.
+func choose_option(index: int) -> bool:
+	if open_choice == null:
+		return false
+	return open_choice.commit_index(index)
+
+func cancel_choice():
+	if open_choice != null:
+		open_choice.close_menu()
+
+func find_skill(skill_name: String) -> Skill:
+	for s in skills:
+		if s.skill_name == skill_name:
+			return s
+	return null
+
+## true while chasing, attacking, or whenever an enemy is within reach (also while walking home
+## on a Defend leash). Used by skills with auto_requires_combat.
+func is_in_combat() -> bool:
+	return combat_state == CombatState.CHASING or combat_state == CombatState.ATTACKING or _can_attack()
+
 ## Every frame: fire whatever is ready. AUTO skills are checked before the basic
 ## attack so a ready autoskill replaces that swing. Enemy units (anything that is
 ## not on the player's team) auto-cast ALL of their skills, manual ones included.
@@ -709,8 +759,11 @@ func _run_auto_skills():
 			if (s.type == Skill.SkillType.BASIC) != basic_pass:
 				continue
 			var auto: bool = s.type == Skill.SkillType.BASIC or s.type == Skill.SkillType.AUTO or not is_player_unit()
+			# player MANUAL skills can also run on auto (key T / auto_cast_manual), if the skill allows it
+			if not auto and s.allow_auto_cast and (auto_cast_manual or Unit.auto_cast_all_manual):
+				auto = true
 			if auto and s.is_ready() and s.should_auto_cast():
-				s.try_cast()
+				s.try_auto_cast()
 
 ## Called by Skill.try_cast after a successful cast.
 func _on_skill_cast(skill: Skill, targets: Array):
@@ -811,7 +864,7 @@ func _tick_shield(delta: float):
 	if _shield_accum >= 1.0:
 		var whole := int(_shield_accum)
 		_shield_accum -= whole
-		add_shield(whole)
+		add_shield(whole, false)
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  ATTACK RANGE / MOVEMENT HELPERS
@@ -971,10 +1024,11 @@ func set_attack_target(target: Node):
 
 ## Returns the damage that got through (shield + health).
 func take_damage(amount: int, dmg_type: UnitData.DamageType, attacker: Node = null) -> int:
-	if spawn_timer > 0 or health <= 0:
+	if spawn_timer > 0 or health <= 0 or amount <= 0:
 		return 0
 
 	var final_damage := amount
+	var popup_kind: int = CombatText.DamageKind.PHYSICAL
 
 	match dmg_type:
 		UnitData.DamageType.PHYSICAL:
@@ -982,14 +1036,20 @@ func take_damage(amount: int, dmg_type: UnitData.DamageType, attacker: Node = nu
 			var phys_def = get_physical_defence()
 			var multiplier = 100.0 / (100.0 + float(armor))
 			final_damage = int(amount * multiplier)
-			final_damage = max(final_damage - phys_def, 1)   # flat anti-chip layer
+			final_damage = max(final_damage - phys_def, 1)
+			popup_kind = CombatText.DamageKind.PHYSICAL
+
 		UnitData.DamageType.MAGICAL:
 			var magic_res = get_magical_defence()
 			final_damage = max(amount - magic_res, 1)
+			popup_kind = CombatText.DamageKind.MAGICAL
+
 		UnitData.DamageType.TRUE:
-			final_damage = amount                            # ignores everything
+			final_damage = amount
+			popup_kind = CombatText.DamageKind.TRUE_DAMAGE                       # ignores everything
 
 	# NEW: buff layer ("takes 20% less damage" etc.)
+	# Damage taken bonuses.
 	if final_damage > 0:
 		final_damage = maxi(int(round(final_damage * damage_taken_mult)), 1)
 
@@ -1001,14 +1061,19 @@ func take_damage(amount: int, dmg_type: UnitData.DamageType, attacker: Node = nu
 		shield -= absorbed
 		final_damage -= absorbed
 		total += absorbed
-	shield_regen_timer = shield_regen_delay   # being hit pauses shield regen
+	shield_regen_timer = shield_regen_delay
 
 	# ── HEALTH LAYER ─────────────────────────────────────────────
 	if final_damage > 0:
 		health -= final_damage
 		total += final_damage
 
+	# Show the actual damage after mitigation and shield absorption.
+	if total > 0:
+		CombatText.show_damage(self, float(total), popup_kind)
+
 	damage_taken.emit(total, attacker)
+
 	if attacker:
 		emit_signal("damaged", total, attacker)
 
@@ -1016,12 +1081,14 @@ func take_damage(amount: int, dmg_type: UnitData.DamageType, attacker: Node = nu
 		if attacker is Unit:
 			attacker.notify_kill(self)
 		die()
+
 	return total
 
 func die():
 	if _dying:
 		return
 	_dying = true
+	cancel_choice()
 	forced_target = null
 	died.emit(self)
 	queue_free()

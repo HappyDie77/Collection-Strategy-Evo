@@ -1,0 +1,235 @@
+[gd_scene format=3 uid="uid://cvxwe1725twuu"]
+
+[ext_resource type="StyleBox" uid="uid://0tbists27xg0" path="res://Scripts/Shaders/card_style_1.tres" id="1_m4idl"]
+[ext_resource type="Script" uid="uid://cbvbhha62d6a1" path="res://Scripts/System/choice_card.gd" id="2_6b865"]
+[ext_resource type="Shader" uid="uid://mwyvl8btrwou" path="res://Scenes/UI/border_art.gdshader" id="3_2irt8"]
+[ext_resource type="Texture2D" uid="uid://by3gy6u040unq" path="res://icon.svg" id="4_rdf26"]
+[ext_resource type="Texture2D" uid="uid://d18on31d5kt1r" path="res://Assets/2D/basic_attack_border_1.png" id="5_lwg5i"]
+
+[sub_resource type="Theme" id="Theme_g4v7s"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e17ao"]
+content_margin_left = 80.0
+content_margin_top = 140.0
+content_margin_right = 80.0
+content_margin_bottom = 140.0
+bg_color = Color(0.09998604, 0.09998598, 0.099985994, 0.69803923)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.5803922, 0.34901962, 0.96862745, 1)
+border_blend = true
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d0u6y"]
+shader = ExtResource("3_2irt8")
+shader_parameter/border_color = Color(0.06, 0.06, 0.07, 1)
+shader_parameter/border_thickness = 0.04800000193074
+shader_parameter/border_margin = 0.01
+shader_parameter/corner_radius = 0.015
+shader_parameter/crack_scale = 10.158000292505001
+shader_parameter/crack_width = 0.04700000188324
+shader_parameter/edge_chipping = 0.010000000475
+shader_parameter/crack_seed = 43.1050020474875
+shader_parameter/edge_softness = 0.002
+
+[sub_resource type="ImageTexture" id="ImageTexture_8km2t"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k24i8"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.4)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qt3ij"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uidm2"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.75, 0.75, 0.75, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8c63k"]
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qff6j"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.75)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+[sub_resource type="Theme" id="Theme_d0u6y"]
+VScrollBar/icons/decrement = SubResource("ImageTexture_8km2t")
+VScrollBar/icons/decrement_highlight = SubResource("ImageTexture_8km2t")
+VScrollBar/icons/decrement_pressed = SubResource("ImageTexture_8km2t")
+VScrollBar/icons/increment = SubResource("ImageTexture_8km2t")
+VScrollBar/icons/increment_highlight = SubResource("ImageTexture_8km2t")
+VScrollBar/icons/increment_pressed = SubResource("ImageTexture_8km2t")
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_k24i8")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_qt3ij")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_uidm2")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_8c63k")
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxFlat_qff6j")
+
+[node name="choice_card" type="Button" unique_id=820876589]
+z_index = 4
+theme = SubResource("Theme_g4v7s")
+theme_override_styles/normal = ExtResource("1_m4idl")
+theme_override_styles/pressed = ExtResource("1_m4idl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_e17ao")
+text = "      "
+script = ExtResource("2_6b865")
+title_path = NodePath("card_title")
+description_path = NodePath("description")
+cost_path = NodePath("cost")
+icon_path = NodePath("icon")
+
+[node name="border_art" type="ColorRect" parent="." unique_id=1001681959]
+material = SubResource("ShaderMaterial_d0u6y")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="icon" type="TextureRect" parent="." unique_id=986559533]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -31.5
+offset_top = -94.5
+offset_right = 32.5
+offset_bottom = -30.5
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_rdf26")
+expand_mode = 1
+
+[node name="icon_frame" type="TextureRect" parent="." unique_id=1938454843]
+use_parent_material = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -38.0
+offset_top = 51.0
+offset_right = 38.0
+offset_bottom = 127.0
+grow_horizontal = 2
+texture = ExtResource("5_lwg5i")
+expand_mode = 1
+
+[node name="cost" type="RichTextLabel" parent="." unique_id=78117462]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -54.0
+offset_top = 112.0
+offset_right = 54.0
+offset_bottom = 132.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+text = "Cost: 12 Arcana"
+scroll_active = false
+horizontal_alignment = 1
+
+[node name="description" type="RichTextLabel" parent="." unique_id=1702378966]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -68.0
+offset_top = -16.0
+offset_right = 68.0
+offset_bottom = 102.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme = SubResource("Theme_d0u6y")
+theme_override_constants/line_separation = -1
+theme_override_constants/paragraph_separation = -3
+theme_override_font_sizes/normal_font_size = 10
+bbcode_enabled = true
+text = "Fires 12 missiles at a single target dealing 120% of ATK.
+
+Each missile had a 30% chance to apply Magic Deviation.
+
+At skill end, refund Arcana for each missile that applied Magic Deviation.
+
+test, test, test, test, test, test, test, test, test, test, test, "
+autowrap_mode = 2
+
+[node name="card_title" type="Label" parent="." unique_id=2041260749]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -38.5
+offset_top = 28.0
+offset_right = 38.5
+offset_bottom = 45.0
+grow_horizontal = 2
+mouse_filter = 1
+theme_override_font_sizes/font_size = 14
+text = "Magic Missile"
