@@ -1229,12 +1229,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="choice_card4" parent="CanvasLayer/ChoiceMenu/Cards" unique_id=820876589 instance=ExtResource("14_8km2t")]
-layout_mode = 2
-
-[node name="choice_card5" parent="CanvasLayer/ChoiceMenu/Cards" unique_id=1856692388 instance=ExtResource("14_8km2t")]
-layout_mode = 2
-
 [connection signal="pressed" from="CanvasLayer/PlaceUnit" to="CanvasLayer/PlaceUnit" method="_on_pressed"]
 [connection signal="pressed" from="CanvasLayer/PlaceUnitEnemy" to="CanvasLayer/PlaceUnitEnemy" method="_on_pressed"]
 [connection signal="button_down" from="CanvasLayer/Skills/Skill_slots/AutoSkillSlot" to="CanvasLayer/Skills/Skill_slots/AutoSkillSlot" method="_on_button_down"]

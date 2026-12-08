@@ -1,4 +1,3 @@
-
 extends ChoiceSkill
 
 func _init() -> void:

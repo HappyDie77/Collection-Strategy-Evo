@@ -3,6 +3,7 @@ extends Skill
 
 func _init() -> void:
 	skill_name = "Flame Burst"
+	icon = null
 	description = "Explode for 250% ATK around you."
 	type = SkillType.ADVANCED
 	form_id = &"flame"              # <- this is the ONLY line that ties it to a form
