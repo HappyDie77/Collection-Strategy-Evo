@@ -7,11 +7,17 @@ class_name Unit
 @export var team: String = "Team1"
 
 @export_group("Auto Battle")
-## Player units only. While true (and mode == "Attack") the unit follows the dungeon route by itself.
+enum ManualMoveBehavior {
+	RESUME_AFTER_MOVE,
+	DISABLE_AFTER_MOVE
+}
 @export var auto_enabled: bool = true
-## Seconds a unit stays where you sent it before auto-battle takes over again. -1 = never (until you toggle auto).
-@export var manual_resume_delay: float = 4.0
+@export var manual_move_behavior: ManualMoveBehavior = ManualMoveBehavior.RESUME_AFTER_MOVE
+## Seconds to wait after manual movement before auto-battle resumes.
+## 0 = resume immediately. -1 = never resume automatically.
+@export var manual_resume_delay: float = 0.0
 @export_group("")
+
 
 # ─── Nodes ────────────────────────────────────────────────────────────────────
 @onready var mesh_instance: MeshInstance3D  = $MeshInstance3D
