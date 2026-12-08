@@ -27,6 +27,7 @@ enum TargetMode {
 @export var icon: Texture2D = null
 @export_multiline var description: String = ""
 @export var type: SkillType = SkillType.AUTO
+@export var form_id: String = ""
 
 @export_group("Cooldown")
 ## Cooldown = cooldown_mult x the unit's attack cooldown (1.0, 3.0, 1.2 ...). Ignored if cooldown_seconds > 0.
